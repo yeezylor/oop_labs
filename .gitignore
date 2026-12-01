@@ -1,11 +1,18 @@
-#cmake
+# cmake
 build/
+out/
+CMakeFiles/
+CMakeCache.txt
 
-#vs
+# vs
 .vs/
 
-#
+# compiled files
 *.exe
 *.obj
+*.o
 *.pdb
 *.ilk
+
+# audio files
+*.wav

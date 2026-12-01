@@ -1,4 +1,5 @@
 #include "BigInt.h"
+
 #include <string>
 #include <stdexcept>
 #include <algorithm>
@@ -7,6 +8,12 @@
 BigInt::BigInt() : size_(1), negative_(false) {
 	digits_ = new char[1];
 	digits_[0] = 0;
+}
+
+BigInt::BigInt(const char* value) : BigInt(std::string(value)) {
+}
+
+BigInt::BigInt(int value) : BigInt(static_cast<long long>(value)) {
 }
 
 BigInt::BigInt(const std::string& value) {
@@ -106,6 +113,18 @@ bool BigInt::operator==(const BigInt& BI) const {
 
 bool BigInt::operator!=(const BigInt& BI) const {
 	return !(*this == BI);
+}
+
+bool BigInt::operator==(const char* value) const {
+	if (value == nullptr) {
+		return false;
+	}
+	std::string string_value(value);
+	return *this == BigInt(string_value);
+}
+
+bool BigInt::operator!=(const char* value) const {
+	return !(*this == value);
 }
 
 // приватные методы
@@ -440,4 +459,20 @@ bool operator>=(long long value, const BigInt& BI) {
 bool operator<=(long long value, const BigInt& BI) {
 	BigInt res(value);
 	return res <= BI;
+}
+
+bool operator==(const char* value, const BigInt& BI) {
+	if (value == nullptr) {
+		return false;
+	}
+	std::string val(value);
+	return BigInt(val) == BI;
+}
+
+bool operator!=(const char* value, const BigInt& BI) {
+	if (value == nullptr) {
+		return false;
+	}
+	std::string val(value);
+	return BigInt(val) != BI;
 }

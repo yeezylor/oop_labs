@@ -1,0 +1,3 @@
+mute 2 4
+mix sound.wav 12
+noisegate 0.05 20 7 10

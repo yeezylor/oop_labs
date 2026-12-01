@@ -1,91 +1,160 @@
-#include "array.h"
-
-Container::Container() {
-    size_ = 0;
+template<typename T>
+Array<T>::Array(const Array& arr)
+    : CountedObject(arr), size_(arr.size_) {
+    auto data = std::make_unique<T[]>(size_);
+    for (std::size_t i = 0; i < size_; ++i)
+        data[i] = arr.data_[i];
+    data_ = data.release();
 }
 
-Container::~Container() {}
-
-void Container::set_size(size_t size) {
-    size_ = size;
+template<typename T>
+Array<T>::~Array() {
+    delete[] data_;
 }
 
-std::size_t Container::size() const {
+template<typename T>
+std::size_t Array<T>::size() const {
     return size_;
 }
 
-Array::Array() {
-    data_ = nullptr;
-}   
-
-Array::Array(const Array& arr) : data_(new std::string[size()]) {
-    for (size_t i = 0; i < size(); i++) {
-        data_[i] = arr.data_[i];
-    }
-    set_size(arr.size());
-}
-
-Array::~Array() {
-    delete[] data_;  
-}
-
-Array& Array::operator=(const Array& arr) {
-    if (this == &arr) {
-        return *this;
-    }
-
-    std::string* new_data = new std::string[arr.size()];
-    for (size_t i = 0; i < arr.size(); i++) {
-        new_data[i] = arr.data_[i];
-    }
+template<typename T>
+Array<T>& Array<T>::operator=(const Array& arr) {
+    if (this == &arr) return *this;
+    auto data = std::make_unique<T[]>(arr.size_);
+    for (std::size_t i = 0; i < arr.size_; ++i)
+        data[i] = arr.data_[i];
     delete[] data_;
-    data_ = new_data;
-    set_size(arr.size());
-
+    data_ = data.release();
+    size_ = arr.size_;
     return *this;
 }
 
-std::string& Array::operator[](int ind) const{
-    return data_[ind];
+template<typename T>
+T& Array<T>::operator[](std::size_t index) {
+    return data_[index];
 }
 
-bool Array::operator==(const Array& other) {
-    if (size() != other.size()) {
-        return false;
-    }
-    for (size_t i = 0; i < size(); i++) {
-        if (data_[i] != other.data_[i]) {
-            return false;
-        }
-    }
+template<typename T>
+const T& Array<T>::operator[](std::size_t index) const {
+    return data_[index];
+}
+
+template<typename T>
+bool Array<T>::operator==(const Array& other) const {
+    if (size_ != other.size_) return false;
+    for (std::size_t i = 0; i < size_; ++i)
+        if (!(data_[i] == other.data_[i])) return false;
     return true;
 }
 
-void Array::clear() {
+template<typename T>
+bool Array<T>::operator!=(const Array& other) const {
+    return !operator==(other);
+}
+
+template<typename T>
+void Array<T>::clear() {
     delete[] data_;
     data_ = nullptr;
-    set_size(0);
+    size_ = 0;
 }
 
-void Array::put(std::size_t index, std::string value) {
-    if (index >= size()) {
-        std::size_t new_size = index + 1;
-        std::string* new_data = new std::string[new_size];
-
-        for (std::size_t i = 0; i < size(); i++) {
-            new_data[i] = data_[i];
-        }
-
-        delete[] data_;
-        data_ = new_data;
-        set_size(new_size);
-    }
-    data_[index] = value;
+template<typename T>
+void Array<T>::put(std::size_t index, T value) {
+    if (index == std::numeric_limits<std::size_t>::max())
+        throw std::length_error("Index too large");
+    std::size_t new_size = index >= size_ ? index + 1 : size_;
+    auto data = std::make_unique<T[]>(new_size);
+    for (std::size_t i = 0; i < size_; ++i)
+        data[i] = data_[i];
+    data[index] = value;
+    delete[] data_;
+    data_ = data.release();
+    size_ = new_size;
 }
 
-std::string Array::get(std::size_t index) {
-    if (index >= size()) {
-        return "";
-    }
+template<typename T>
+T Array<T>::get(std::size_t index) const {
+    if (index >= size_) return T{};
     return data_[index];
+}
+
+template<typename T>
+void Array<T>::add(T value) {
+    put(size_, value);
+}
+
+template<typename T>
+T* Array<T>::begin() {
+    return data_;
+}
+
+template<typename T>
+T* Array<T>::end() {
+    return size_ == 0 ? data_ : data_ + size_;
+}
+
+template<typename T>
+List<T>::~List() {
+    while (head) {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+
+template<typename T>
+void List<T>::add(T value) {
+    Node* node = new Node{ value, nullptr };
+    if (!head) {
+        head = node;
+    }
+    else {
+        Node* current = head;
+        while (current->next)
+            current = current->next;
+        current->next = node;
+    }
+    ++size_;
+}
+
+template<typename T>
+std::size_t List<T>::size() const {
+    return size_;
+}
+
+template<typename T>
+List<T>::Iterator::Iterator(Node* node) : current_(node) {}
+
+template<typename T>
+T& List<T>::Iterator::operator*() const {
+    return current_->data;
+}
+
+template<typename T>
+typename List<T>::Iterator& List<T>::Iterator::operator++() {
+    current_ = current_->next;
+    return *this;
+}
+
+template<typename T>
+bool List<T>::Iterator::operator!=(const Iterator& other) const {
+    return current_ != other.current_;
+}
+
+template<typename T>
+typename List<T>::Iterator List<T>::begin() {
+    return Iterator(head);
+}
+
+template<typename T>
+typename List<T>::Iterator List<T>::end() {
+    return Iterator(nullptr);
+}
+
+template<typename T>
+std::unique_ptr<Container<T>> create(const std::string& name) {
+    if (name == "Array") return std::make_unique<Array<T>>();
+    if (name == "List") return std::make_unique<List<T>>();
+    return nullptr;
 }

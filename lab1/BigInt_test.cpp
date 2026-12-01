@@ -122,9 +122,9 @@ TEST(unar_operators, inc_dec) {
     EXPECT_EQ(static_cast<std::string>(b--), "-1");
     EXPECT_EQ(static_cast<std::string>(b), "-2");
 }
-/*
+
 TEST(unar_operators, inc_dec2) {
     BigInt a("99");
+    EXPECT_EQ(a, "100");
     EXPECT_EQ("100", a);
 }
-*/

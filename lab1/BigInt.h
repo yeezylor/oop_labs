@@ -7,6 +7,8 @@ public:
 	BigInt();
 	BigInt(const std::string& value);
 	BigInt(const BigInt& BI);
+	BigInt::BigInt(int value);
+	BigInt(const char* value);
 	BigInt(long long value);
 	~BigInt();
 
@@ -14,6 +16,8 @@ public:
 	friend std::ostream& operator<<(std::ostream& out, const BigInt& BI);
 	explicit operator std::string() const;
 	bool operator==(const BigInt& BI) const;
+	bool operator==(const char* value) const;
+	bool operator!=(const char* value) const;
 	bool operator!=(const BigInt& BI) const;
 	bool operator>(const BigInt& BI) const;
 	bool operator<(const BigInt& BI) const;
@@ -55,3 +59,6 @@ bool operator>(long long value, const BigInt& BI);
 bool operator<(long long value, const BigInt& BI);
 bool operator>=(long long value, const BigInt& BI);
 bool operator<=(long long value, const BigInt& BI);
+
+bool operator==(const char* value, const BigInt& BI);
+bool operator!=(const char* value, const BigInt& BI);
